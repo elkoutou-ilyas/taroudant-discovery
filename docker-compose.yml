@@ -37,32 +37,44 @@ services:
     volumes:
       - wordpress-core:/var/www/html
       - ./:/var/www/html/wp-content/themes/taroudant-discovery
+      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
       - uploads:/var/www/html/wp-content/uploads
       - plugins:/var/www/html/wp-content/plugins
 
   setup:
     image: wordpress:cli-php8.2
     restart: "no"
+    user: "0:0"
     depends_on:
       wordpress:
         condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
-    command: >
-      wp core is-installed --path=/var/www/html --allow-root
-      || wp core install --path=/var/www/html
-      --url=http://localhost:8080
-      --title="Taroudant Discovery Local"
-      --admin_user=admin
-      --admin_password="Taroudant-Local-2026!"
-      --admin_email=admin@example.test
-      --skip-email --allow-root;
-      wp theme activate taroudant-discovery --path=/var/www/html --allow-root;
-      wp option update permalink_structure '/%postname%/' --path=/var/www/html --allow-root
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress-local-only
+    command:
+      - |
+        wp core is-installed --path=/var/www/html --allow-root || wp core install --path=/var/www/html --url=http://localhost:8080 --title="Taroudant Discovery Local" --admin_user=admin --admin_password="Taroudant-Local-2026!" --admin_email=admin@example.test --skip-email --allow-root
+        wp theme activate taroudant-discovery --path=/var/www/html --allow-root
+        wp eval 'td_run_starter_content();' --path=/var/www/html --allow-root
+        wp option update permalink_structure '/%postname%/' --path=/var/www/html --allow-root
+        chown -R 33:33 /var/www/html/wp-content/uploads
     volumes:
       - wordpress-core:/var/www/html
       - ./:/var/www/html/wp-content/themes/taroudant-discovery
       - uploads:/var/www/html/wp-content/uploads
       - plugins:/var/www/html/wp-content/plugins
+
+  preview:
+    image: cloudflare/cloudflared:latest
+    profiles: ["preview"]
+    restart: "no"
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "--url", "http://wordpress:80"]
 
 volumes:
   wordpress-core:
