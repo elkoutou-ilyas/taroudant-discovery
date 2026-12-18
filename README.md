@@ -21,7 +21,7 @@ This repository includes a Docker Compose setup for WordPress and MariaDB. You d
 docker compose up -d
 ```
 
-On the first run Docker downloads the required images and sets up WordPress automatically. Give it a short moment, then open [http://localhost:8080](http://localhost:8080). The theme is activated for you. Sign in to the local dashboard at [http://localhost:8080/wp-admin](http://localhost:8080/wp-admin) with username `admin` and password `Taroudant-Local-2026!`. The project folder is mounted directly into WordPress, so edits saved in VS Code appear on refresh without rebuilding the containers.
+On the first run Docker downloads the required images, sets up WordPress, activates the theme, and installs the starter pages, destination listings, directories, and navigation menu. Give it a short moment, then open [http://localhost:8080](http://localhost:8080). The project folder is mounted directly into WordPress, so edits saved in VS Code appear on refresh without rebuilding the containers. The local WordPress dashboard is at [http://localhost:8080/wp-admin](http://localhost:8080/wp-admin); the preview tunnel does not expose it.
 
 After the initial setup, start the site from the project folder with the same `docker compose up -d` command. To stop it, run:
 
@@ -29,7 +29,24 @@ After the initial setup, start the site from the project folder with the same `d
 docker compose down
 ```
 
-The WordPress files, database, uploaded media, and installed plugins are stored in Docker volumes and remain available after stopping the containers. This compose setup and its documented dashboard password are for local development only; the web server is bound to this computer (`127.0.0.1`). Do not expose it to the internet or reuse its credentials elsewhere.
+The WordPress files, database, uploaded media, and installed plugins are stored in Docker volumes and remain available after stopping the containers. The Compose stack uses development-only credentials and binds the web server to this computer (`127.0.0.1`). Do not reuse its credentials elsewhere.
+
+## Share a temporary preview
+
+To let someone outside your Wi-Fi view the site, start the optional Cloudflare Quick Tunnel in another terminal:
+
+```sh
+docker compose --profile preview up -d preview
+docker compose logs -f preview
+```
+
+Copy the `https://….trycloudflare.com` address shown in the logs and share it. Anyone with the link can view the public pages. WordPress login and dashboard URLs are blocked through the preview link. The link is temporary and stops working when you stop the preview service or turn off Docker/the computer. Stop sharing it with:
+
+```sh
+docker compose stop preview
+```
+
+Quick Tunnels are for testing and development. They do not require a Cloudflare account or domain. See [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) for details.
 
 ## Get the project from GitHub
 
@@ -60,6 +77,8 @@ Open the cloned `taroudant-discovery` folder in VS Code to edit the theme. The f
 ├── single-*.php            # Detail page templates
 ├── style.css               # Theme metadata and main stylesheet
 ├── docker-compose.yml      # Local WordPress + MariaDB environment
+├── docker/
+│   └── mu-plugins/         # Local preview URL handling and dashboard lockout
 └── README.md
 ```
 
