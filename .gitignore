@@ -1,0 +1,39 @@
+# Local WordPress configuration and generated site files
+/wp-config.php
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
+/wp-content/backup-db/
+/wp-content/advanced-cache.php
+/wp-content/object-cache.php
+/wp-content/mu-plugins/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database exports and backups
+*.sql
+*.sql.gz
+*.sqlite
+*.dump
+*.bak
+*.backup
+
+# Logs, caches, and temporary files
+*.log
+.cache/
+tmp/
+temp/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
